@@ -4,9 +4,10 @@
 
 ### Add 2nd case study (different PM muscle)
 Show a different dimension than the HyperBreaks build story. Options to explore:
-- **13M-account ledger migration** — strategy, scale, stakeholder alignment
+- **Rummycraft** — game design process, iterating with playtesting, shipping to multiple platforms
+- **IO Games daily puzzles** — building a content engine (8 games generating daily puzzles)
+- **13M-account ledger migration** — strategy, scale, stakeholder alignment (from day job)
 - **Spec-driven AI pipeline** — the process innovation itself as a case study
-- **A Razor IO or other side project** — product thinking, market validation
 - Needs a conversation to pick the right story and extract the narrative
 
 ### Add endorsements/testimonials section
@@ -25,7 +26,7 @@ Show a different dimension than the HyperBreaks build story. Options to explore:
 ### Responsive / mobile audit
 - Test all sections on mobile viewports (375px, 414px)
 - Recruiters often open LinkedIn profile links on their phone
-- Check: hero metrics grid, terminal, case study, sidebar layout
+- Check: hero metrics grid, terminal, case study, sidebar layout, new featured project cards, mini game grid
 
 ### Performance audit (Lighthouse)
 - Run Lighthouse, fix low-hanging fruit
@@ -34,14 +35,9 @@ Show a different dimension than the HyperBreaks build story. Options to explore:
 
 ## Ideas / Future
 
-### Explore which projects to build out for portfolio
-- Which side projects (HyperBreaks, Razor IO, others) have the most case study potential?
-- What PM muscles does each one demonstrate?
-- Worth a dedicated brainstorm session
-
 ### Update OG image after hero tagline change
 - Current OG image still says old title line
-- Regenerate to match "Engineer turned PM" positioning
+- Regenerate to match "Engineer turned PM" positioning and updated projects
 
 ### Enable Vercel Web Analytics
 - Script is deployed but needs to be turned on in Vercel dashboard
