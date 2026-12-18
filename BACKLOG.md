@@ -35,10 +35,14 @@ Show a different dimension than the HyperBreaks build story. Options to explore:
 
 ## Ideas / Future
 
-### Update OG image after hero tagline change
-- Current OG image still says old title line
-- Regenerate to match "Engineer turned PM" positioning and updated projects
-
 ### Enable Vercel Web Analytics
 - Script is deployed but needs to be turned on in Vercel dashboard
 - Project → Analytics → Enable
+
+## Recently Completed
+- ✅ Updated OG image to match "Builder PM" positioning
+- ✅ Added bottom CTA section with copy-email + resume download
+- ✅ Moved Projects above Case Study in page order
+- ✅ Updated hero tagline to "Builder PM"
+- ✅ Lighthouse fixes: defer scripts, contrast ratio, skip-nav, scroll-spy order, tap targets
+- ✅ Updated meta tags and page title to match new positioning

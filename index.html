@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ian O'Rourke — Technical Product Manager | Enterprise Data, APIs & AI Delivery</title>
-    <meta name="description" content="Ian O'Rourke - Technical Product Manager with 12 years in technology, engineering background, and AI delivery experience. Owns enterprise data products, API platforms, and AI-assisted development at Capital One.">
+    <title>Ian O'Rourke — Builder PM | Platform, API & AI Products</title>
+    <meta name="description" content="Ian O'Rourke — Builder PM with an engineering background. Owns platform and API products, ships AI-assisted delivery, and writes specs engineers want to build from. 13M+ accounts, 70+ features, 2 patents.">
     <link rel="canonical" href="https://iorourke.com/">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://iorourke.com/">
     <meta property="og:title" content="Ian O'Rourke — Technical Product Manager">
-    <meta property="og:description" content="Technical PM with 12 years in tech. Owns enterprise data products, API platforms & AI delivery. 13M+ account ledger, 70+ features shipped, 2 patents filed.">
+    <meta property="og:description" content="Builder PM with an engineering background. Platform & API products, AI-assisted delivery. 13M+ accounts, 70+ features, 2 patents.">
     <meta property="og:image" content="https://iorourke.com/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Ian O'Rourke — Technical Product Manager">
-    <meta name="twitter:description" content="Technical PM with 12 years in tech. Enterprise data products, API platforms & AI delivery at Capital One.">
+    <meta name="twitter:description" content="Builder PM with an engineering background. Platform & API products, AI-assisted delivery. 13M+ accounts, 70+ features, 2 patents.">
     <meta name="twitter:image" content="https://iorourke.com/og-image.png">
 
     <!-- Structured Data -->
@@ -63,9 +63,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -81,7 +81,7 @@
         }
         .loading-text {
             font-family: 'JetBrains Mono', monospace; font-size: 14px;
-            color: #606060; letter-spacing: 1px;
+            color: #787878; letter-spacing: 1px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -143,7 +143,7 @@
             --accent-bright: #6ee7a0;
             --text: #e4e4e4;
             --text-secondary: #999999;
-            --text-muted: #606060;
+            --text-muted: #787878;
             --border: #222222;
             --border-bright: #2e2e2e;
             --sans: 'Inter', -apple-system, sans-serif;
@@ -188,6 +188,7 @@
             color: var(--text-secondary); text-decoration: none;
             font-size: 13px; font-weight: 500;
             padding: 6px 14px; border-radius: 6px; transition: all 0.2s;
+            min-height: 44px; display: flex; align-items: center;
         }
         .nav__links a:hover, .nav__links a.active {
             color: var(--accent); background: var(--accent-dim);
@@ -550,6 +551,50 @@
         .case-study__preview-footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); text-align: center; }
 
         /* ===== PROJECTS ===== */
+        .project-hero {
+            background: var(--bg-card); border: 1px solid rgba(74,222,128,0.2);
+            border-radius: 14px; padding: 32px; margin-bottom: 20px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+        }
+        .project-hero__content {}
+        .project-hero__badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--accent-dim); border: 1px solid rgba(74,222,128,0.15);
+            color: var(--accent); font-family: var(--mono); font-size: 11px;
+            padding: 4px 12px; border-radius: 20px; margin-bottom: 12px;
+        }
+        .project-hero__dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+            animation: pulse 2s ease infinite;
+        }
+        .project-hero h3 { font-size: 24px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .project-hero p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 16px; }
+        .project-hero__steps {
+            display: flex; gap: 8px; margin-bottom: 20px;
+        }
+        .project-hero__step {
+            background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px;
+            padding: 6px 12px; font-family: var(--mono); font-size: 11px; color: var(--text-muted);
+        }
+        .project-hero__step em { font-style: normal; color: var(--accent); }
+        .project-hero__preview {
+            background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: 10px; padding: 20px; text-align: center;
+        }
+        .project-hero__preview-steps {
+            display: flex; gap: 4px; margin-bottom: 16px;
+        }
+        .project-hero__preview-step {
+            flex: 1; height: 3px; border-radius: 2px;
+        }
+        .project-hero__preview-labels {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+        }
+        .project-hero__preview-label {
+            font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+            text-align: center; letter-spacing: 0.3px;
+        }
+        @media (max-width: 900px) { .project-hero { grid-template-columns: 1fr; } }
         .projects-featured { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
         .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
         .projects-minor { margin-top: 16px; text-align: center; font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
@@ -671,6 +716,52 @@
         }
         .footer__top:hover { opacity: 0.8; }
 
+        /* ===== BOTTOM CTA ===== */
+        .bottom-cta {
+            border-top: 1px solid var(--border);
+            padding: 80px 32px;
+            text-align: center;
+        }
+        .bottom-cta__inner {
+            max-width: 600px; margin: 0 auto;
+        }
+        .bottom-cta__heading {
+            font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px;
+        }
+        .bottom-cta__sub {
+            font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 32px;
+        }
+        .bottom-cta__actions {
+            display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+        }
+        .bottom-cta__btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-family: var(--mono); font-size: 13px; font-weight: 700;
+            padding: 12px 28px; border-radius: 8px; cursor: pointer;
+            text-decoration: none; transition: all 0.25s; border: none;
+        }
+        .bottom-cta__btn--primary {
+            background: var(--accent); color: #0c0c0c;
+        }
+        .bottom-cta__btn--primary:hover {
+            background: var(--accent-bright); box-shadow: 0 0 20px rgba(74,222,128,0.25);
+            transform: translateY(-2px);
+        }
+        .bottom-cta__btn--secondary {
+            background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+        }
+        .bottom-cta__btn--secondary:hover {
+            border-color: var(--accent); color: var(--accent); transform: translateY(-2px);
+        }
+        .bottom-cta__links {
+            margin-top: 24px; display: flex; gap: 24px; justify-content: center;
+        }
+        .bottom-cta__link {
+            color: var(--text-muted); text-decoration: none; font-size: 13px;
+            font-family: var(--mono); transition: color 0.2s;
+        }
+        .bottom-cta__link:hover { color: var(--accent); }
+
         /* ===== ANIMATE HELPERS ===== */
         .fade-up {
             opacity: 0; transform: translateY(30px);
@@ -691,6 +782,10 @@
             .hero__top { flex-direction: column; align-items: center; text-align: center; }
             .hero__tags { justify-content: center; }
             .contact-btns { flex-direction: column; }
+            .bottom-cta { padding: 60px 20px; }
+            .bottom-cta__heading { font-size: 26px; }
+            .bottom-cta__actions { flex-direction: column; align-items: center; }
+            .bottom-cta__btn { width: 100%; max-width: 280px; justify-content: center; }
         }
         @media (max-width: 768px) {
             .nav__links { display: none; }
@@ -708,7 +803,7 @@
     </style>
 </head>
 <body>
-    <a href="#about" class="skip-nav">Skip to main content</a>
+    <a href="#main-content" class="skip-nav">Skip to main content</a>
     <div id="root">
         <div class="loading-state" aria-label="Loading site">
             <div class="loading-spinner"></div>
@@ -763,7 +858,7 @@
 
             useEffect(() => {
                 const handleScroll = () => {
-                    const sections = ['about','terminal','experience','skills','education','projects','contact'];
+                    const sections = ['about','terminal','projects','case-study','experience','skills','education','contact'];
                     for (const id of sections.reverse()) {
                         const el = document.getElementById(id);
                         if (el && window.scrollY >= el.offsetTop - 120) { setActive(id); break; }
@@ -776,8 +871,8 @@
             const links = [
                 { id: 'about', label: 'About' },
                 { id: 'terminal', label: 'Terminal' },
-                { id: 'case-study', label: 'Case Study' },
                 { id: 'projects', label: 'Projects' },
+                { id: 'case-study', label: 'Case Study' },
                 { id: 'experience', label: 'Experience' },
                 { id: 'skills', label: 'Skills' },
                 { id: 'education', label: 'Education' },
@@ -813,7 +908,7 @@
                 });
             };
             return (
-                <div className="hero-sidebar" id="contact">
+                <div className="hero-sidebar" id="sidebar">
                     <h3 className="hero-sidebar__title">Get In Touch</h3>
                     <div className="hero-sidebar__items">
                         <a href="mailto:ianmorourke@gmail.com" className="hero-sidebar__item">
@@ -871,7 +966,7 @@
                                 <img src="pfp.JPG" alt="Ian O'Rourke" className="hero__photo" />
                                 <div>
                                     <h1 className="hero__name"><TypeWriter text="Ian O'Rourke" speed={80} /></h1>
-                                    <p className="hero__title">Engineer turned PM — I speak both languages.</p>
+                                    <p className="hero__title">Builder PM — engineering background, product instincts.</p>
                                     <div className="hero__open-badge"><span className="hero__open-dot"></span> Open to Opportunities</div>
                                 </div>
                             </div>
@@ -931,17 +1026,18 @@
                 { text: '  Education: BS CS Engineering · WVU \'14', type: 'system' },
                 { text: '  Patents:   2 filed', type: 'system' },
                 { text: '', type: 'system' },
-                { text: '  Engineer turned PM — speaks both languages.', type: 'info' },
+                { text: '  Builder PM — engineering background, product instincts.', type: 'info' },
             ],
             'ls projects': () => [
                 { text: '  drwxr-xr-x  ian  projects/', type: 'system' },
                 { text: '  ──────────────────────────────────────', type: 'system' },
+                { text: '  🔍 iorourke.com/lamp → LAMP List Builder — job search tool', type: 'accent' },
                 { text: '  🎮 play.iogames.us  → Rummycraft — rummy roguelite', type: 'accent' },
                 { text: '  🧩 iogames.us        → 8 daily puzzle games', type: 'accent' },
                 { text: '  ⭐ hyperbreaks.com   → Star Wars collector platform', type: 'accent' },
                 { text: '  💻 iorourke.com      → This site (AI-generated)', type: 'accent' },
                 { text: '', type: 'system' },
-                { text: '  4 projects, all built with AI 🤖', type: 'info' },
+                { text: '  5 projects, all built with AI 🤖', type: 'info' },
             ],
             'cat skills': () => [
                 { text: '  ═══ SKILL MATRIX ═══', type: 'accent' },
@@ -1001,7 +1097,7 @@
                 { text: '    ╚═╝ ╚═════╝      Uptime: 12 years', type: 'info' },
                 { text: '                      Shell: spec-driven-dev v1.0', type: 'info' },
                 { text: '                      IDE: Claude AI + Cursor', type: 'info' },
-                { text: '                      Side quests: Rummycraft, 8 dailies, HyperBreaks', type: 'info' },
+                { text: '                      Side quests: LAMP Builder, Rummycraft, 8 dailies, HyperBreaks', type: 'info' },
                 { text: '                      Patents: 2 filed', type: 'info' },
                 { text: '                      Features: 70+ shipped', type: 'info' },
                 { text: '                      Coffee: ████████████ 100%', type: 'success' },
@@ -1493,6 +1589,50 @@
                         <div className="section__line"></div>
                         <span className="section__count">Built with AI</span>
                     </div>
+                    <AnimateIn>
+                        <div className="project-hero">
+                            <div className="project-hero__content">
+                                <div className="project-hero__badge"><div className="project-hero__dot"></div> New Tool</div>
+                                <h3>LAMP List Builder</h3>
+                                <p>AI-assisted job search prioritization. Build a ranked list of target companies using the LAMP framework (List, Advocacy, Motivation, Posting) in 20 minutes instead of 2 hours. Guided step-by-step with smart sorting and XLSX export.</p>
+                                <div className="project-hero__steps">
+                                    <span className="project-hero__step"><em>1</em> List</span>
+                                    <span className="project-hero__step"><em>2</em> Advocacy</span>
+                                    <span className="project-hero__step"><em>3</em> Motivation</span>
+                                    <span className="project-hero__step"><em>4</em> Posting</span>
+                                    <span className="project-hero__step"><em>5</em> Sort</span>
+                                </div>
+                                <div className="project-card__tech">
+                                    {['React','LAMP Framework','XLSX Export','localStorage'].map((t,i) => <span key={i} className="project-card__tech-tag">{t}</span>)}
+                                </div>
+                                <a href="/lamp" className="project-card__link">Try It Free →</a>
+                            </div>
+                            <div className="project-hero__preview">
+                                <div className="project-hero__preview-steps">
+                                    {['var(--accent)','var(--accent)','var(--accent-glow)','var(--border)','var(--border)'].map((c,i) => (
+                                        <div key={i} className="project-hero__preview-step" style={{background:c}} />
+                                    ))}
+                                </div>
+                                <div className="project-hero__preview-labels">
+                                    <span className="project-hero__preview-label">List</span>
+                                    <span className="project-hero__preview-label">Advocacy</span>
+                                    <span className="project-hero__preview-label" style={{color:'var(--accent)'}}>Motivation</span>
+                                    <span className="project-hero__preview-label">Posting</span>
+                                    <span className="project-hero__preview-label">Sort</span>
+                                </div>
+                                <div style={{marginTop:20, display:'grid', gap:6}}>
+                                    {['Google','Stripe','Anthropic','Vercel','Figma','Notion'].map((name,i) => (
+                                        <div key={i} style={{display:'flex', alignItems:'center', gap:8, padding:'6px 10px', background:'var(--bg-card)', borderRadius:6, fontSize:12}}>
+                                            <span className={`rank-badge ${i < 3 ? 'rank-badge--top' : 'rank-badge--rest'}`} style={{width:20,height:20,fontSize:10,borderRadius:4,display:'inline-flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--mono)',fontWeight:700,background:i<3?'var(--accent)':'var(--border)',color:i<3?'#0c0c0c':'var(--text-muted)'}}>{i+1}</span>
+                                            <span style={{flex:1, color:'var(--text-secondary)'}}>{name}</span>
+                                            <span style={{fontFamily:'var(--mono)', fontSize:11, color: i<3?'var(--accent)':'var(--text-muted)'}}>{[3,3,2.5,2,2,1.5][i]}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </AnimateIn>
+
                     <div className="projects-featured">
                         <AnimateIn>
                             <div className="project-card project-card--featured" style={{opacity:1,transform:'none'}}>
@@ -1596,6 +1736,37 @@
             );
         }
 
+        // ===== BOTTOM CTA =====
+        function BottomCTA() {
+            const [copied, setCopied] = React.useState(false);
+            const copyEmail = () => {
+                navigator.clipboard.writeText('ianmorourke@gmail.com').then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                });
+            };
+            return (
+                <section className="bottom-cta" id="contact">
+                    <div className="bottom-cta__inner fade-up">
+                        <h2 className="bottom-cta__heading">Let's build something.</h2>
+                        <p className="bottom-cta__sub">I'm exploring PM roles where engineering depth matters — platform, API, data, and AI products. If that sounds like your team, let's talk.</p>
+                        <div className="bottom-cta__actions">
+                            <button onClick={copyEmail} className="bottom-cta__btn bottom-cta__btn--primary">
+                                {copied ? '✓ Email Copied!' : '✉ Copy Email'}
+                            </button>
+                            <a href="Ian_ORourke_Resume_Product_Latest.pdf" download className="bottom-cta__btn bottom-cta__btn--secondary">
+                                ⬇ Download Resume
+                            </a>
+                        </div>
+                        <div className="bottom-cta__links">
+                            <a href="https://linkedin.com/in/ian-m-orourke" target="_blank" rel="noopener" className="bottom-cta__link">LinkedIn →</a>
+                            <a href="https://github.com/IOGamesUS" target="_blank" rel="noopener" className="bottom-cta__link">GitHub →</a>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
         // ===== APP =====
         function App() {
             const toggleContrast = () => {
@@ -1608,11 +1779,12 @@
                     <main id="main-content">
                         <Hero />
                         <Terminal />
-                        <CaseStudy />
                         <Projects />
+                        <CaseStudy />
                         <Experience />
                         <Skills />
                         <Education />
+                        <BottomCTA />
                     </main>
                     <footer className="footer" role="contentinfo">
                         <p className="footer__text">© 2026 Ian O'Rourke. Built with AI.</p>
