@@ -123,6 +123,15 @@
         .rv-dec p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; }
         .rv-dec__ev { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
 
+        .rv-shift { display: grid; gap: 10px; margin-top: 20px; }
+        .rv-shift__row { display: grid; grid-template-columns: 150px 1fr 28px 1fr; gap: 14px; align-items: stretch; }
+        .rv-shift__topic { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); padding-top: 16px; }
+        .rv-shift__before, .rv-shift__after { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        .rv-shift__after { border-color: rgba(74,222,128,0.4); color: var(--text); }
+        .rv-shift__before span, .rv-shift__after span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+        .rv-shift__after span { color: var(--accent); }
+        .rv-shift__arrow { align-self: center; text-align: center; color: var(--accent); font-size: 18px; }
+        @media (max-width: 820px) { .rv-shift__row { grid-template-columns: 1fr; gap: 6px; } .rv-shift__arrow { transform: rotate(90deg); } .rv-shift__topic { padding-top: 8px; } }
         .rv-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
         .rv-next .rv-card h3 { font-size: 15px; }
         .rv-next .rv-card p { font-size: 13.5px; }
@@ -159,6 +168,7 @@
             <a href="#tool">Tool</a>
             <a href="#findings">Findings</a>
             <a href="#hypotheses">Hypotheses</a>
+            <a href="#changes">Changes</a>
             <a href="#decisions">Decisions</a>
             <a href="#next">Next</a>
         </div>
@@ -186,7 +196,7 @@
             <div class="rv-phase rv-phase--done"><div class="rv-phase__n">PHASE 0</div><div class="rv-phase__t">Setup</div><div class="rv-phase__d">Plan, decision log, hypothesis tracker, artifact index</div><span class="rv-phase__s">DONE</span></div>
             <div class="rv-phase rv-phase--now"><div class="rv-phase__n">PHASE 1</div><div class="rv-phase__t">Discovery</div><div class="rv-phase__d">Review mining, competitors, market size, go or no-go</div><span class="rv-phase__s">IN PROGRESS</span></div>
             <div class="rv-phase"><div class="rv-phase__n">PHASE 2</div><div class="rv-phase__t">Define</div><div class="rv-phase__d">Positioning, personas, MVP spec, cross-game contract</div><span class="rv-phase__s">NEXT</span></div>
-            <div class="rv-phase"><div class="rv-phase__n">PHASE 3</div><div class="rv-phase__t">Prototype</div><div class="rv-phase__d">Core idle loop plus one minigame; playtests</div><span class="rv-phase__s">PLANNED</span></div>
+            <div class="rv-phase"><div class="rv-phase__n">PHASE 3</div><div class="rv-phase__t">Prototype</div><div class="rv-phase__d">Small, polished proof of concept: core loop plus one minigame; playtests</div><span class="rv-phase__s">PLANNED</span></div>
             <div class="rv-phase"><div class="rv-phase__n">PHASE 4</div><div class="rv-phase__t">Build and link</div><div class="rv-phase__d">Launch, metrics, unlocks that carry into RummyCraft</div><span class="rv-phase__s">PLANNED</span></div>
         </div>
     </section>
@@ -737,6 +747,17 @@
         </div>
     </section>
 
+    <section class="rv-section" id="changes" aria-labelledby="changes-h">
+        <div class="rv-eyebrow">Before and after</div>
+        <h2 id="changes-h">How the research changed the plan</h2>
+        <p>The point of Discovery is to be willing to change course. Three parts of the plan moved.</p>
+        <div class="rv-shift">
+            <div class="rv-shift__row"><div class="rv-shift__topic">Active play</div><div class="rv-shift__before"><span>Before</span>Optional minigames that speed up progress.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>Still optional, but balanced to be worth doing and fun. Engaged players can earn extras; progress never depends on it.</div></div>
+            <div class="rv-shift__row"><div class="rv-shift__topic">RummyVerse link</div><div class="rv-shift__before"><span>Before</span>Lead with cross-game cosmetics, like chef outfits in RummyCraft.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>One save-safe account first. Cosmetics come second, on a foundation players can trust.</div></div>
+            <div class="rv-shift__row"><div class="rv-shift__topic">Scope</div><div class="rv-shift__before"><span>Before</span>Build the full game, then add integrations.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>A limited but extremely polished proof of concept, before going feature-wide.</div></div>
+        </div>
+    </section>
+
     <section class="rv-section" id="voices" aria-labelledby="voices-h">
         <div class="rv-eyebrow">In players' words</div>
         <h2 id="voices-h">Behind the numbers</h2>
@@ -754,15 +775,16 @@
         <div class="rv-decisions">
             <div class="rv-dec"><div class="rv-dec__id">D5</div><div><h3>Build a reusable research tool instead of a one-off review pass</h3><p>No existing connector covered store reviews. A tool serves every future IO Games title and is a product on its own.</p></div></div>
             <div class="rv-dec"><div class="rv-dec__id">D6</div><div><h3>Tag themes with checked keyword rules, not AI reading every review</h3><p>Almost no cost per run, and accuracy measured by hand-checking samples instead of assumed.</p></div></div>
-            <div class="rv-dec"><div class="rv-dec__id">D9</div><div><h3>Keep active play optional</h3><p>Active play is liked, but required active play draws complaints in a genre built on stepping away.</p><div class="rv-dec__ev">Evidence: active-play mentions 65.3% positive</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">D9</div><div><h3>Active play stays optional, and has to earn its place</h3><p>Active play was always meant to be optional. The data raised the bar: minigames must be balanced to be worthwhile and fun, can add extras for players who engage, and are never required to progress.</p><div class="rv-dec__ev">Evidence: active-play mentions 65.3% positive; required active play draws complaints</div></div></div>
             <div class="rv-dec"><div class="rv-dec__id">D10</div><div><h3>Build save safety and shared accounts before cross-game cosmetics</h3><p>The RummyVerse link only works if progress is never lost. Cosmetics come second.</p><div class="rv-dec__ev">Evidence: 891 bug and lost-save reviews, 56.7% negative</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">D11</div><div><h3>Start with a small, extremely polished proof of concept</h3><p>Quality over quantity applies to the build itself. A tight core loop and one great minigame come first; going feature-wide waits until that core is proven.</p><div class="rv-dec__ev">Evidence: premium games score 90 to 96% positive on Steam; every other group's Steam listings score 89% or lower</div></div></div>
         </div>
     </section>
 
     <section class="rv-section" id="next" aria-labelledby="next-h">
         <div class="rv-eyebrow">What's next</div>
         <h2 id="next-h">Finishing Discovery</h2>
-        <p>The emerging opportunity: <strong>a tavern idle game with no forced ads, optional active minigames, and a save-safe account that links to RummyCraft.</strong> The rest of Phase 1 tests whether that is worth building.</p>
+        <p>The emerging opportunity: <strong>a tavern idle game with no forced ads, optional active minigames, and a save-safe account that links to RummyCraft.</strong> The rest of Phase 1 tests whether that is worth building, and Phase 3 builds it small and polished first.</p>
         <div class="rv-next">
             <div class="rv-card"><h3>Competitor map</h3><p>Score all 15 games on ad model, optional active play, cross-platform saves and theme, and find the empty spot.</p></div>
             <div class="rv-card"><h3>Platform choice</h3><p>The tavern and food rivals are all mobile; the best-rated premium games live on Steam. Pick where to launch first.</p></div>
