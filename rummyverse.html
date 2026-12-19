@@ -156,6 +156,24 @@
             .rv-nav__links { display: none; }
         }
         @media (max-width: 480px) { .rv-timeline { grid-template-columns: 1fr; } main { padding: 0 16px 64px; } .rv-chart { padding: 16px 12px; } }
+        .rv-map { min-width: 640px; }
+        .rv-maplegend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+        .rv-maplegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+        .sl-bars { display: grid; gap: 10px; }
+        .sl-bar { display: grid; grid-template-columns: 120px 1fr 120px; gap: 12px; align-items: center; font-size: 13px; }
+        .sl-bar__lab { color: #d4d4d4; } .sl-bar__track { background: #0f0f0f; border-radius: 4px; height: 22px; }
+        .sl-bar__fill { background: var(--accent); height: 100%; border-radius: 4px; min-width: 3px; } .sl-bar__fill--hot { background: #ff6b6b; }
+        .sl-bar__val { font-family: var(--mono); color: #d4d4d4; font-size: 12.5px; }
+        @media (max-width: 560px) { .sl-bar { grid-template-columns: 1fr auto; } .sl-bar__track { grid-column: 1 / -1; grid-row: 2; } }
+        .rv-tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 16px; }
+        .rv-tbl th, .rv-tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .rv-tbl th { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .rv-tbl td.n { font-family: var(--mono); color: var(--accent); }
+        .rv-tbl tr.hl td { background: var(--accent-dim); }
+        .rv-verdictbox { border: 1px solid var(--accent); border-radius: 14px; padding: 26px; background: linear-gradient(135deg, rgba(74,222,128,0.08), transparent 70%); margin-top: 20px; }
+        .rv-verdictbox .rv-verdict { display: inline-block; font-size: 13px; margin-bottom: 12px; }
+        .rv-verdictbox p { color: var(--text); font-size: 15px; line-height: 1.75; max-width: 820px; }
+        .rv-grid2 > *, .rv-next > *, .rv-dec > div { min-width: 0; }
     </style>
 </head>
 <body>
@@ -164,13 +182,12 @@
     <div class="rv-nav__inner">
         <a href="/">&larr; iorourke.com</a>
         <div class="rv-nav__links">
-            <a href="#problem">Problem</a>
-            <a href="#tool">Tool</a>
             <a href="#findings">Findings</a>
-            <a href="#hypotheses">Hypotheses</a>
+            <a href="#market">Market</a>
+            <a href="#competitors">Competitors</a>
             <a href="#changes">Changes</a>
             <a href="#decisions">Decisions</a>
-            <a href="#next">Next</a>
+            <a href="#verdict">Verdict</a>
         </div>
     </div>
 </nav>
@@ -194,10 +211,10 @@
         <p>Each phase ends with something that can be shown: a tool, a dashboard, a spec, a playtest readout. Decisions, hypotheses and artifacts are logged as they happen, so this page is the record, not a story told afterwards.</p>
         <div class="rv-timeline">
             <div class="rv-phase rv-phase--done"><div class="rv-phase__n">PHASE 0</div><div class="rv-phase__t">Setup</div><div class="rv-phase__d">Plan, decision log, hypothesis tracker, artifact index</div><span class="rv-phase__s">DONE</span></div>
-            <div class="rv-phase rv-phase--now"><div class="rv-phase__n">PHASE 1</div><div class="rv-phase__t">Discovery</div><div class="rv-phase__d">Review mining, competitors, market size, go or no-go</div><span class="rv-phase__s">IN PROGRESS</span></div>
-            <div class="rv-phase"><div class="rv-phase__n">PHASE 2</div><div class="rv-phase__t">Define</div><div class="rv-phase__d">Positioning, personas, MVP spec, cross-game contract</div><span class="rv-phase__s">NEXT</span></div>
-            <div class="rv-phase"><div class="rv-phase__n">PHASE 3</div><div class="rv-phase__t">Prototype</div><div class="rv-phase__d">Small, polished proof of concept: core loop plus one minigame; playtests</div><span class="rv-phase__s">PLANNED</span></div>
-            <div class="rv-phase"><div class="rv-phase__n">PHASE 4</div><div class="rv-phase__t">Build and link</div><div class="rv-phase__d">Launch, metrics, unlocks that carry into RummyCraft</div><span class="rv-phase__s">PLANNED</span></div>
+            <div class="rv-phase rv-phase--done"><div class="rv-phase__n">PHASE 1</div><div class="rv-phase__t">Discovery</div><div class="rv-phase__d">Review mining, market size, competitor map, opportunity brief</div><span class="rv-phase__s">DONE: GO</span></div>
+            <div class="rv-phase rv-phase--now"><div class="rv-phase__n">PHASE 2</div><div class="rv-phase__t">Define</div><div class="rv-phase__d">Spec where every requirement cites its evidence; RummyCraft reuse map</div><span class="rv-phase__s">NEXT</span></div>
+            <div class="rv-phase"><div class="rv-phase__n">PHASE 3</div><div class="rv-phase__t">Prototype</div><div class="rv-phase__d">Narrow but deep pilot: three taverns, quests, three minigames; closed playtest</div><span class="rv-phase__s">LATER</span></div>
+            <div class="rv-phase"><div class="rv-phase__n">PHASE 4</div><div class="rv-phase__t">Build and link</div><div class="rv-phase__d">Launch, metrics, unlocks that carry into RummyCraft</div><span class="rv-phase__s">LATER</span></div></div>
         </div>
     </section>
 
@@ -748,14 +765,62 @@
         </div>
     </section>
 
+    <section class="rv-section" id="market" aria-labelledby="market-h">
+        <div class="rv-eyebrow">Market sizing</div>
+        <h2 id="market-h">Where to launch: mobile, by a wide margin</h2>
+        <p>The research tool gained a second lens that scans a whole market: every Steam game in the idle tags, plus Google Play and App Store charts and searches. Combined with industry totals, it answered the platform question.</p>
+        <div class="rv-stats" style="margin-top:20px">
+            <div class="rv-stat"><div class="rv-stat__num">59&times;</div><div class="rv-stat__label">mobile game downloads compared with Steam, 2025</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">$82.5B</div><div class="rv-stat__label">mobile game spending, against $11.7B on Steam</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">66%</div><div class="rv-stat__label">of idle games on Google Play's top-grossing charts launched in 2023 or later</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">$0</div><div class="rv-stat__label">median estimated lifetime gross of a paid Steam idle game</div></div>
+        </div>
+        <div class="rv-chart">
+            <h3>What 7,578 paid idle games on Steam have earned</h3>
+            <p class="rv-chart__note">Estimated lifetime gross: reviews &times; 30 &times; launch price &times; 0.65. Rough, but the shape is clear: most paid idle games on Steam earn almost nothing.</p>
+            <div class="sl-bars" role="img" aria-label="Under $1K: 4,645 games. $1K to $10K: 1,845. $10K to $100K: 816. $100K to $1M: 258. $1M and up: 14.">
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">Under $1K</span><div class="sl-bar__track"><div class="sl-bar__fill sl-bar__fill--hot" style="width:100%"></div></div><span class="sl-bar__val">4,645 (61.3%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$1K to $10K</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:39.7%"></div></div><span class="sl-bar__val">1,845 (24.3%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$10K to $100K</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:17.6%"></div></div><span class="sl-bar__val">816 (10.8%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$100K to $1M</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:5.6%"></div></div><span class="sl-bar__val">258 (3.4%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$1M and up</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:0.3%"></div></div><span class="sl-bar__val">14 (0.2%)</span></div>
+            </div>
+        </div>
+        <p class="rv-callout">Mobile is the bigger audience and new idle games still break through there, but it runs on free to play: 84% of top-grossing idle games show ads. The no-forced-ads promise has to live inside that model, with optional rewarded ads and cosmetics. Being found is hard on every store, so no money goes to ads until the game proves it keeps players.</p>
+    </section>
+
+    <section class="rv-section" id="competitors" aria-labelledby="comp-h">
+        <div class="rv-eyebrow">Competitor map</div>
+        <h2 id="comp-h">The empty corner, and a bigger gap next to it</h2>
+        <p>Every studied game, placed by how much its reviewers complain about forced ads or pay to win, against how much they praise active play. Bubble size is total store ratings. Tavern Legend, a fantasy tavern hit the market scan surfaced, was added for this map.</p>
+        <div class="rv-chart">
+            <div class="rv-maplegend"><span><i style="background:#4ade80"></i>Premium or one-time purchase</span><span><i style="background:#60a5fa"></i>Free with optional ads</span><span><i style="background:#f59e0b"></i>Free with ads and in-app purchases</span><span><i style="background:#f472b6"></i>Free with heavy in-app purchases</span><span><i style="background:#ef4444"></i>Theme rival: food and taverns</span><span><i style="background:#c084fc"></i>Tavern-theme strategy rival</span></div>
+            <div class="rv-chart__scroll"><svg class="rv-svg rv-map" viewBox="0 0 760 420" role="img" aria-label="Competitor map: forced-ad and pay-to-win mentions against active-play praise per 100 reviews, 16 games. The low-pressure, high-praise corner is empty."><line x1="48.0" x2="48.0" y1="16" y2="374" stroke="#222"/><text class="rv-axis" x="48.0" y="390" text-anchor="middle">0</text><line x1="221.0" x2="221.0" y1="16" y2="374" stroke="#222"/><text class="rv-axis" x="221.0" y="390" text-anchor="middle">10</text><line x1="394.0" x2="394.0" y1="16" y2="374" stroke="#222"/><text class="rv-axis" x="394.0" y="390" text-anchor="middle">20</text><line x1="567.0" x2="567.0" y1="16" y2="374" stroke="#222"/><text class="rv-axis" x="567.0" y="390" text-anchor="middle">30</text><line x1="740.0" x2="740.0" y1="16" y2="374" stroke="#222"/><text class="rv-axis" x="740.0" y="390" text-anchor="middle">40</text><line x1="48" x2="740" y1="374.0" y2="374.0" stroke="#222"/><text class="rv-axis" x="40" y="378.0" text-anchor="end">0</text><line x1="48" x2="740" y1="254.7" y2="254.7" stroke="#222"/><text class="rv-axis" x="40" y="258.7" text-anchor="end">3</text><line x1="48" x2="740" y1="135.3" y2="135.3" stroke="#222"/><text class="rv-axis" x="40" y="139.3" text-anchor="end">6</text><line x1="48" x2="740" y1="16.0" y2="16.0" stroke="#222"/><text class="rv-axis" x="40" y="20.0" text-anchor="end">9</text><text class="rv-axis" x="740" y="412" text-anchor="end">Forced-ad and pay-to-win mentions per 100 reviews &rarr;</text><text class="rv-axis" x="54" y="28">&uarr; Active-play praise per 100 reviews</text><rect x="51.0" y="38.0" width="51.9" height="57.6" rx="6" fill="rgba(74,222,128,0.07)" stroke="#4ade80" stroke-dasharray="5 4"/><text class="rv-lab" x="60.0" y="56.0" style="fill:#4ade80;font-weight:700">Rummy Tavern target</text><circle cx="252.7" cy="334.2" r="27.0" fill="#f59e0b" fill-opacity="0.55" stroke="#0c0c0c"><title>Idle Miner Tycoon: 11.8 pressure, 1.0 active-play praise per 100 reviews</title></circle><circle cx="334.4" cy="303.3" r="17.2" fill="#f59e0b" fill-opacity="0.55" stroke="#0c0c0c"><title>AdVenture Capitalist: 16.6 pressure, 1.8 active-play praise per 100 reviews</title></circle><circle cx="313.3" cy="228.1" r="16.9" fill="#60a5fa" fill-opacity="0.55" stroke="#0c0c0c"><title>Egg, Inc.: 15.3 pressure, 3.7 active-play praise per 100 reviews</title></circle><circle cx="209.5" cy="321.0" r="14.1" fill="#f472b6" fill-opacity="0.55" stroke="#0c0c0c"><title>Tap Titans 2: 9.3 pressure, 1.3 active-play praise per 100 reviews</title></circle><circle cx="244.1" cy="248.0" r="11.0" fill="#ef4444" fill-opacity="0.55" stroke="#0c0c0c"><title>Eatventure: 11.3 pressure, 3.2 active-play praise per 100 reviews</title></circle><circle cx="205.6" cy="303.3" r="10.7" fill="#60a5fa" fill-opacity="0.55" stroke="#0c0c0c"><title>Cell to Singularity: 9.1 pressure, 1.8 active-play praise per 100 reviews</title></circle><circle cx="363.2" cy="166.3" r="8.8" fill="#f472b6" fill-opacity="0.55" stroke="#0c0c0c"><title>Legends of IdleOn: 18.2 pressure, 5.2 active-play praise per 100 reviews</title></circle><circle cx="140.3" cy="91.1" r="8.6" fill="#60a5fa" fill-opacity="0.55" stroke="#0c0c0c"><title>Idle Slayer: 5.3 pressure, 7.1 active-play praise per 100 reviews</title></circle><circle cx="65.3" cy="201.6" r="8.0" fill="#4ade80" fill-opacity="0.55" stroke="#0c0c0c"><title>Cookie Clicker: 1.0 pressure, 4.3 active-play praise per 100 reviews</title></circle><circle cx="76.7" cy="308.0" r="6.7" fill="#4ade80" fill-opacity="0.55" stroke="#0c0c0c"><title>Leaf Blower Revolution: 1.7 pressure, 1.7 active-play praise per 100 reviews</title></circle><circle cx="126.8" cy="298.9" r="6.6" fill="#4ade80" fill-opacity="0.55" stroke="#0c0c0c"><title>Melvor Idle: 4.6 pressure, 1.9 active-play praise per 100 reviews</title></circle><circle cx="238.0" cy="274.4" r="6.4" fill="#c084fc" fill-opacity="0.55" stroke="#0c0c0c"><title>Tavern Legend: 11.0 pressure, 2.5 active-play praise per 100 reviews</title></circle><circle cx="242.5" cy="312.8" r="6.2" fill="#f472b6" fill-opacity="0.55" stroke="#0c0c0c"><title>Idle Champions of the Forgotten Realms: 11.2 pressure, 1.5 active-play praise per 100 reviews</title></circle><circle cx="82.6" cy="281.2" r="6.0" fill="#4ade80" fill-opacity="0.55" stroke="#0c0c0c"><title>NGU IDLE: 2.0 pressure, 2.3 active-play praise per 100 reviews</title></circle><circle cx="699.5" cy="374.0" r="5.4" fill="#ef4444" fill-opacity="0.55" stroke="#0c0c0c"><title>Heroes Tavern: Idle Pub Tycoon: 37.7 pressure, 0.0 active-play praise per 100 reviews</title></circle><circle cx="231.2" cy="186.8" r="5.0" fill="#ef4444" fill-opacity="0.55" stroke="#0c0c0c"><title>Idle Medieval Tavern: 10.6 pressure, 4.7 active-play praise per 100 reviews</title></circle><text class="rv-lab rv-s" x="154.3" y="95.1" text-anchor="start">Idle Slayer</text><text class="rv-lab rv-s" x="250.0" y="282.4" text-anchor="start">Tavern Legend</text><text class="rv-lab rv-s" x="699.5" y="360.0" text-anchor="middle">Heroes Tavern</text><text class="rv-lab rv-s" x="313.3" y="198.1" text-anchor="middle">Egg, Inc.</text><text class="rv-lab rv-s" x="377.2" y="170.3" text-anchor="start">Legends of IdleOn</text><text class="rv-lab rv-s" x="230.1" y="240.0" text-anchor="end">Eatventure</text><text class="rv-lab rv-s" x="81.3" y="205.6" text-anchor="start">Cookie Clicker</text><text class="rv-lab rv-s" x="334.4" y="337.3" text-anchor="middle">AdVenture Capitalist</text></svg></div>
+        </div>
+        <p class="rv-callout">Nobody sits in the low-pressure, high-praise corner. Idle Slayer comes closest (7.1 active-play praise mentions per 100 reviews), and it isn't a tavern game. Tavern Legend, the one fantasy tavern success, is a pay-to-win strategy game: 10.6 pay-to-win mentions per 100 reviews.</p>
+        <p class="rv-p" style="margin-top:18px">A tavern theme alone is easy to copy, so I re-cut the Google Play scan by niche. Food tycoons are crowded and earn little. Idle RPGs earn far more, but run on gacha, and their players punish pay to win. The opening is where the two meet.</p>
+        <div class="rv-chart__scroll">
+        <table class="rv-tbl">
+            <thead><tr><th>Niche on Google Play</th><th>Games</th><th>Past 1M installs</th><th>On top-grossing charts</th><th>Show ads</th></tr></thead>
+            <tbody>
+                <tr><td>Food tycoon idle games</td><td class="n">44</td><td class="n">11</td><td class="n">1</td><td class="n">93%</td></tr>
+                <tr><td>Idle RPGs (heroes, quests, guilds)</td><td class="n">92</td><td class="n">50</td><td class="n">33</td><td class="n">73%</td></tr>
+                <tr class="hl"><td>Tavern or guild themed</td><td class="n">6</td><td class="n">2</td><td class="n">1</td><td class="n">83%</td></tr>
+            </tbody>
+        </table>
+        </div>
+    </section>
+
     <section class="rv-section" id="changes" aria-labelledby="changes-h">
         <div class="rv-eyebrow">Before and after</div>
         <h2 id="changes-h">How the research changed the plan</h2>
-        <p>The point of Discovery is to be willing to change course. Three parts of the plan moved.</p>
+        <p>The point of Discovery is to be willing to change course. Five parts of the plan moved, including what kind of game this is.</p>
         <div class="rv-shift">
+            <div class="rv-shift__row"><div class="rv-shift__topic">The game</div><div class="rv-shift__before"><span>Before</span>A fantasy tavern idle game with no forced ads.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>A tavern-hub idle RPG: run taverns while RummyCraft's adventurers take quests from your board, level up, gear up and bring back loot.</div></div>
             <div class="rv-shift__row"><div class="rv-shift__topic">Active play</div><div class="rv-shift__before"><span>Before</span>Optional minigames that speed up progress.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>Still optional, but balanced to be worth doing and fun. Engaged players can earn extras; progress never depends on it.</div></div>
             <div class="rv-shift__row"><div class="rv-shift__topic">RummyVerse link</div><div class="rv-shift__before"><span>Before</span>Lead with cross-game cosmetics, like chef outfits in RummyCraft.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>One save-safe account first. Cosmetics come second, on a foundation players can trust.</div></div>
-            <div class="rv-shift__row"><div class="rv-shift__topic">Scope</div><div class="rv-shift__before"><span>Before</span>Build the full game, then add integrations.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>A limited but extremely polished proof of concept, before going feature-wide.</div></div>
+            <div class="rv-shift__row"><div class="rv-shift__topic">Scope</div><div class="rv-shift__before"><span>Before</span>Build the full game, then add integrations.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>A pilot narrow in systems but deep in play: three taverns matching RummyCraft's first three regions, quests, upgrades and three optional minigames, all polished. "Nothing to do" is a top complaint, so small can't mean empty.</div></div>
+            <div class="rv-shift__row"><div class="rv-shift__topic">Live events</div><div class="rv-shift__before"><span>Before</span>Dated seasonal events, like RummyCraft's.</div><div class="rv-shift__arrow" aria-hidden="true">&rarr;</div><div class="rv-shift__after"><span>After</span>Seasons players activate when they choose, so nobody misses a reward track. Event mentions run 45% negative against a 34% baseline.</div></div>
         </div>
     </section>
 
@@ -779,18 +844,25 @@
             <div class="rv-dec"><div class="rv-dec__id">D9</div><div><h3>Active play stays optional, and has to earn its place</h3><p>Active play was always meant to be optional. The data raised the bar: minigames must be balanced to be worthwhile and fun, can add extras for players who engage, and are never required to progress.</p><div class="rv-dec__ev">Evidence: active-play mentions 65.3% positive; required active play draws complaints</div></div></div>
             <div class="rv-dec"><div class="rv-dec__id">D10</div><div><h3>Build save safety and shared accounts before cross-game cosmetics</h3><p>The RummyVerse link only works if progress is never lost. Cosmetics come second.</p><div class="rv-dec__ev">Evidence: 891 bug and lost-save reviews, 56.7% negative</div></div></div>
             <div class="rv-dec"><div class="rv-dec__id">D11</div><div><h3>Start with a small, extremely polished proof of concept</h3><p>Quality over quantity applies to the build itself. A tight core loop and one great minigame come first; going feature-wide waits until that core is proven.</p><div class="rv-dec__ev">Evidence: premium games score 90 to 96% positive on Steam; every other group's Steam listings score 89% or lower</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">D12</div><div><h3>Mobile first, vertical, free to play with optional ads</h3><p>Steam comes later as a port, once there is a polished game and a following to bring.</p><div class="rv-dec__ev">Evidence: 59&times; the downloads; 61% of paid Steam idle games earn under $1,000</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">D18</div><div><h3>Reposition as a tavern-hub idle RPG</h3><p>Tavern management plus a quest board for RummyCraft's classes and new tavern characters. The theme alone was easy to copy; combining it with fair RPG depth is not.</p><div class="rv-dec__ev">Evidence: idle RPGs 33 on top-grossing charts vs. 1 food tycoon; depth is the most praised theme in five idle games</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">D20</div><div><h3>Seasons on the player's schedule</h3><p>RummyCraft's event system, but the player activates a season when they want to chase its rewards.</p><div class="rv-dec__ev">Evidence: event mentions 45% negative vs. a 34% baseline</div></div></div>
         </div>
     </section>
 
-    <section class="rv-section" id="next" aria-labelledby="next-h">
-        <div class="rv-eyebrow">What's next</div>
-        <h2 id="next-h">Finishing Discovery</h2>
-        <p>The emerging opportunity: <strong>a tavern idle game with no forced ads, optional active minigames, and a save-safe account that links to RummyCraft.</strong> The rest of Phase 1 tests whether that is worth building, and Phase 3 builds it small and polished first.</p>
+    <section class="rv-section" id="verdict" aria-labelledby="verdict-h">
+        <div class="rv-eyebrow">Phase 1 verdict</div>
+        <h2 id="verdict-h">Go, for a narrow but deep pilot</h2>
+        <div class="rv-verdictbox">
+            <span class="rv-verdict rv-verdict--yes">GO</span>
+            <p><strong>Rummy Tavern is a tavern-hub idle RPG set in the RummyCraft world.</strong> Run taverns across RummyCraft's regions; RummyCraft's classes and new tavern characters take quests from your board, level up, gear up and bring back loot that stocks the tavern. Free to play with optional rewarded ads and cosmetics: no forced ads, no pay to win, no gacha. Minigames are fun, worth doing and never required. Seasons start when the player chooses.</p>
+        </div>
+        <p class="rv-p" style="margin-top:18px">The opportunity brief ends in gates, not a launch date. The pilot moves to a full build only if testers come back, replay the minigames, never feel blocked without them, and find something to do every session.</p>
         <div class="rv-next">
-            <div class="rv-card"><h3>Competitor map</h3><p>Score all 15 games on ad model, optional active play, cross-platform saves and theme, and find the empty spot.</p></div>
-            <div class="rv-card"><h3>Platform choice</h3><p>The tavern and food rivals are all mobile; the best-rated premium games live on Steam. Pick where to launch first.</p></div>
-            <div class="rv-card"><h3>Market size</h3><p>A rough estimate of the reachable audience, built from public owner and install figures.</p></div>
-            <div class="rv-card"><h3>Go or no-go</h3><p>An opportunity brief that ends in a decision. In Phase 2, every requirement in the spec cites the evidence behind it.</p></div>
+            <div class="rv-card"><h3>Pilot scope</h3><p>Three taverns (Greenwood, the Old Crypt, Sunscorch), the quest loop, adventurer upgrades, three minigames, one opt-in season, daily rewards and bounties, cloud save.</p></div>
+            <div class="rv-card"><h3>Built from RummyCraft</h3><p>Seven regions, 14 classes, 86 enemies and an event system to reuse, plus new characters made for the tavern.</p></div>
+            <div class="rv-card"><h3>Go/no-go gates</h3><p>Day-1 and day-7 return, minigame replay and fun ratings, fewer "nothing to do" comments than the genre, and season opt-in without complaints about missing out.</p></div>
+            <div class="rv-card"><h3>Next: Phase 2, Define</h3><p>A spec where every requirement cites the evidence behind it, and a map of what is reused from RummyCraft.</p></div>
         </div>
         <details class="rv-method">
             <summary>How this was measured</summary>
@@ -798,6 +870,8 @@
                 <li>Up to 300 English reviews per store listing, sorted by most helpful, collected December 19, 2026: Steam Community reviews, Apple's customer review feed (US) and Google Play (US). Some listings had fewer reviews.</li>
                 <li>Themes come from keyword rules with negation handling. A random sample check found about 5 in 6 matches were true mentions. One review can mention several themes.</li>
                 <li>Most-helpful reviews skew longer and more critical than the average review, so these shares describe what engaged players talk about, not every player.</li>
+                <li>Market scan, December 19, 2026: every Steam game in the Idler and Incremental tags (13,830), and idle games from Google Play and App Store charts and searches. Steam earnings are estimates from review counts; store-wide downloads and spending come from published industry reports.</li>
+                <li>The competitor map adds Tavern Legend (519 reviews, App Store and Google Play) to the 15 studied games. It is a strategy game, so it is kept out of every other figure on this page.</li>
                 <li>Game names and quotes belong to their developers and reviewers; quotes are short excerpts of public reviews.</li>
             </ul>
         </details>
@@ -806,7 +880,7 @@
     <section class="rv-cta" aria-label="Contact">
         <div>
             <h2>Follow along, or talk product with me</h2>
-            <p>This page updates as each phase ships. Phase 2 is next.</p>
+            <p>Phase 1 is done. This page updates as each phase ships; Phase 2 is next.</p>
         </div>
         <div>
             <a class="rv-btn rv-btn--solid" href="/#contact">Get in touch</a>
