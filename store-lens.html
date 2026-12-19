@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>store-lens: a research tool for game reviews and markets | Ian O'Rourke</title>
+    <meta name="description" content="store-lens is an open-source command-line tool Ian O'Rourke built to read player reviews and size game markets across Steam and the mobile stores.">
+    <link rel="canonical" href="https://iorourke.com/store-lens">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://iorourke.com/store-lens">
+    <meta property="og:title" content="store-lens: no tool answered my product questions, so I built one">
+    <meta property="og:description" content="A review and market research tool for games: 9,769 reviews tagged and 14,609 games scanned for the RummyVerse case study.">
+    <meta property="og:image" content="https://iorourke.com/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0c0c0c; --bg-secondary: #111111; --bg-card: #161616; --bg-card-hover: #1c1c1c;
+            --accent: #4ade80; --accent-dim: rgba(74,222,128,0.08); --accent-glow: rgba(74,222,128,0.25);
+            --text: #e4e4e4; --text-secondary: #a3a3a3; --text-muted: #8a8a8a;
+            --border: #222222; --border-bright: #2e2e2e; --danger: #ef4444; --warning: #f59e0b;
+            --sans: 'Inter', -apple-system, sans-serif; --mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        a { color: var(--accent); }
+        *:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .skip-nav { position: absolute; top: -100px; left: 16px; background: var(--accent); color: #0c0c0c; padding: 8px 16px; font-family: var(--mono); font-size: 13px; font-weight: 600; border-radius: 0 0 8px 8px; z-index: 1000; text-decoration: none; }
+        .skip-nav:focus { top: 0; }
+
+        .rv-nav { position: sticky; top: 0; z-index: 50; background: rgba(12,12,12,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+        .rv-nav__inner { max-width: 1040px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .rv-nav a { font-family: var(--mono); font-size: 13px; color: var(--text-secondary); text-decoration: none; }
+        .rv-nav a:hover { color: var(--accent); }
+        .rv-nav__links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+        main { max-width: 1040px; margin: 0 auto; padding: 0 24px 80px; }
+        .rv-hero { padding: 64px 0 40px; }
+        .rv-kicker { font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 18px; letter-spacing: 0.5px; }
+        .rv-hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.12; font-weight: 800; letter-spacing: -1px; max-width: 860px; }
+        .rv-hero h1 em { font-style: normal; color: var(--accent); }
+        .rv-lede { font-size: 18px; color: var(--text-secondary); max-width: 760px; margin-top: 22px; line-height: 1.7; }
+        .rv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 36px; }
+        .rv-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+        .rv-stat__num { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+        .rv-stat__label { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+        .rv-section { padding: 56px 0 8px; border-top: 1px solid var(--border); margin-top: 40px; }
+        .rv-eyebrow { font-family: var(--mono); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+        .rv-section h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -0.5px; margin-bottom: 14px; }
+        .rv-section > p, .rv-p { color: var(--text-secondary); font-size: 15px; line-height: 1.75; max-width: 760px; margin-bottom: 14px; }
+        .rv-section strong { color: var(--text); }
+
+        .rv-timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+        .rv-phase { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; position: relative; }
+        .rv-phase__n { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+        .rv-phase__t { font-weight: 700; font-size: 15px; margin: 4px 0 6px; }
+        .rv-phase__d { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+        .rv-phase__s { display: inline-block; margin-top: 10px; font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border-bright); color: var(--text-muted); }
+        .rv-phase--done { border-color: rgba(74,222,128,0.35); }
+        .rv-phase--done .rv-phase__s { color: var(--accent); border-color: rgba(74,222,128,0.4); }
+        .rv-phase--now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow); }
+        .rv-phase--now .rv-phase__s { background: var(--accent); color: #0c0c0c; border-color: var(--accent); font-weight: 700; }
+
+        .rv-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+        .rv-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+        .rv-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+        .rv-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+        .rv-num { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+        .rv-num--bad { color: var(--danger); }
+
+        .rv-pipe { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 8px; }
+        .rv-pipe__step { flex: 1 1 170px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; position: relative; }
+        .rv-pipe__step b { font-family: var(--mono); color: var(--accent); font-size: 12px; display: block; margin-bottom: 4px; }
+        .rv-pipe__step span { font-size: 13px; color: var(--text-secondary); line-height: 1.55; display: block; }
+        .rv-terminal { background: #0a0a0a; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; font-family: var(--mono); font-size: 12.5px; color: var(--text-secondary); overflow-x: auto; margin-top: 16px; line-height: 1.8; white-space: pre; }
+        .rv-terminal .c { color: var(--accent); }
+        .rv-terminal .m { color: var(--text-muted); }
+
+        .rv-chart { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 22px 16px; margin-top: 22px; }
+        .rv-chart h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+        .rv-chart__note { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; max-width: 720px; line-height: 1.6; }
+        .rv-chart__scroll { overflow-x: auto; }
+        .rv-svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+        .rv-heat { min-width: 820px; }
+        .rv-svg .rv-lab { font-size: 13px; fill: #d4d4d4; }
+        .rv-svg .rv-s { font-size: 11.5px; }
+        .rv-svg .rv-val { font-size: 13px; fill: #d4d4d4; font-family: var(--mono); font-weight: 600; }
+        .rv-svg .rv-hot { fill: #ff6b6b; font-weight: 700; }
+        .rv-svg .rv-small { font-size: 11.5px; fill: #9a9a9a; font-family: var(--mono); }
+        .rv-svg .rv-axis { font-size: 11px; fill: #8a8a8a; font-family: var(--mono); }
+        .rv-svg .rv-cell { font-size: 10px; fill: #0c0c0c; font-family: var(--mono); font-weight: 700; pointer-events: none; }
+        .rv-legend { display: flex; gap: 18px; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; flex-wrap: wrap; }
+        .rv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+        .rv-callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin-top: 18px; color: var(--text); font-size: 15px; line-height: 1.7; max-width: 760px; }
+
+        .rv-hyp { display: grid; gap: 12px; margin-top: 20px; }
+        .rv-hyprow { display: grid; grid-template-columns: 56px 1fr 150px; gap: 16px; align-items: start; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+        .rv-hyprow__id { font-family: var(--mono); font-weight: 700; color: var(--text-muted); font-size: 15px; }
+        .rv-hyprow h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+        .rv-hyprow p { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+        .rv-verdict { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; text-align: center; border: 1px solid; }
+        .rv-verdict--yes { color: var(--accent); border-color: rgba(74,222,128,0.45); background: var(--accent-dim); }
+        .rv-verdict--part { color: var(--warning); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
+        .rv-verdict--changed { color: #93c5fd; border-color: rgba(147,197,253,0.45); background: rgba(147,197,253,0.07); }
+
+        .rv-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 20px; }
+        .rv-quote { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        .rv-quote blockquote { font-size: 14px; line-height: 1.65; color: var(--text); }
+        .rv-quote figcaption { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+
+        .rv-decisions { margin-top: 20px; display: grid; gap: 10px; }
+        .rv-dec { display: grid; grid-template-columns: 54px 1fr; gap: 14px; padding: 16px 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+        .rv-dec__id { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+        .rv-dec h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .rv-dec p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; }
+        .rv-dec__ev { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+
+        .rv-shift { display: grid; gap: 10px; margin-top: 20px; }
+        .rv-shift__row { display: grid; grid-template-columns: 150px 1fr 28px 1fr; gap: 14px; align-items: stretch; }
+        .rv-shift__topic { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); padding-top: 16px; }
+        .rv-shift__before, .rv-shift__after { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        .rv-shift__after { border-color: rgba(74,222,128,0.4); color: var(--text); }
+        .rv-shift__before span, .rv-shift__after span { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+        .rv-shift__after span { color: var(--accent); }
+        .rv-shift__arrow { align-self: center; text-align: center; color: var(--accent); font-size: 18px; }
+        @media (max-width: 820px) { .rv-shift__row { grid-template-columns: 1fr; gap: 6px; } .rv-shift__arrow { transform: rotate(90deg); } .rv-shift__topic { padding-top: 8px; } }
+        .rv-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+        .rv-next .rv-card h3 { font-size: 15px; }
+        .rv-next .rv-card p { font-size: 13.5px; }
+        .rv-method { margin-top: 28px; }
+        .rv-method summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--text-secondary); }
+        .rv-method ul { margin: 12px 0 0 20px; color: var(--text-muted); font-size: 13px; line-height: 1.75; max-width: 780px; }
+        .rv-cta { margin-top: 64px; padding: 32px; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(135deg, rgba(74,222,128,0.06), transparent 60%); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .rv-cta h2 { font-size: 22px; margin: 0 0 6px; }
+        .rv-cta p { color: var(--text-secondary); font-size: 14px; }
+        .rv-btn { display: inline-block; font-family: var(--mono); font-size: 13px; font-weight: 600; padding: 11px 18px; border-radius: 8px; text-decoration: none; border: 1px solid var(--accent); color: var(--accent); margin-right: 8px; margin-top: 6px; }
+        .rv-btn--solid { background: var(--accent); color: #0c0c0c; }
+        footer { text-align: center; font-family: var(--mono); font-size: 12px; color: var(--text-muted); padding: 32px 24px 48px; }
+
+        .rv-mob { display: none; }
+        @media (max-width: 560px) { .rv-desk { display: none; } .rv-mob { display: block; } }
+        @media (max-width: 820px) {
+            .rv-timeline { grid-template-columns: 1fr 1fr; }
+            .rv-grid2 { grid-template-columns: 1fr; }
+            .rv-hyprow { grid-template-columns: 1fr; gap: 8px; }
+            .rv-hyprow__id { font-size: 13px; }
+            .rv-verdict { justify-self: start; }
+            .rv-nav__links { display: none; }
+        }
+        @media (max-width: 480px) { .rv-timeline { grid-template-columns: 1fr; } main { padding: 0 16px 64px; } .rv-chart { padding: 16px 12px; } }
+            .sl-bars { display: grid; gap: 10px; }
+        .sl-bar { display: grid; grid-template-columns: 120px 1fr 120px; gap: 12px; align-items: center; font-size: 13px; }
+        .sl-bar__lab { color: #d4d4d4; }
+        .sl-bar__track { background: #0f0f0f; border-radius: 4px; height: 22px; }
+        .sl-bar__fill { background: var(--accent); height: 100%; border-radius: 4px; min-width: 3px; }
+        .sl-bar__fill--hot { background: #ff6b6b; }
+        .sl-bar__val { font-family: var(--mono); color: #d4d4d4; font-size: 12.5px; }
+        @media (max-width: 560px) { .sl-bar { grid-template-columns: 1fr auto; } .sl-bar__track { grid-column: 1 / -1; grid-row: 2; } }
+        .rv-card .rv-terminal { font-size: 11.5px; }
+        .rv-grid2 > *, .rv-next > *, .rv-dec > div { min-width: 0; }
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-nav">Skip to main content</a>
+<nav class="rv-nav" aria-label="Tool story">
+    <div class="rv-nav__inner">
+        <a href="/">&larr; iorourke.com</a>
+        <div class="rv-nav__links">
+            <a href="#gap">Gap</a>
+            <a href="#lenses">Lenses</a>
+            <a href="#iterations">Iterations</a>
+            <a href="#results">Results</a>
+            <a href="#use">Use it</a>
+        </div>
+    </div>
+</nav>
+
+<main id="main-content">
+    <header class="rv-hero">
+        <div class="rv-kicker">TOOL &middot; BUILT FOR THE RUMMYVERSE CASE STUDY &middot; OPEN SOURCE</div>
+        <h1>No tool answered my product questions, so I <em>built one</em>.</h1>
+        <p class="rv-lede">store-lens is a command-line research tool that reads what players say about any set of games, and sizes any market across Steam and the mobile stores. I built it in a day to run discovery for Rummy Tavern, then generalized it so it works for any genre, any store and any team.</p>
+        <div class="rv-stats">
+            <div class="rv-stat"><div class="rv-stat__num">9,769</div><div class="rv-stat__label">player reviews collected and theme-tagged</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">14,609</div><div class="rv-stat__label">games scanned to size one market</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">3</div><div class="rv-stat__label">stores: Steam, App Store, Google Play</div></div>
+            <div class="rv-stat"><div class="rv-stat__num">5 in 6</div><div class="rv-stat__label">tagged matches confirmed in a hand check</div></div>
+        </div>
+    </header>
+
+    <section class="rv-section" id="gap" aria-labelledby="gap-h">
+        <div class="rv-eyebrow">The gap</div>
+        <h2 id="gap-h">The questions were specific. The tools were not.</h2>
+        <p>Rummy Tavern's pitch is an idle game that respects players: no forced ads, and active play that is worth doing but never required. Before writing game code I needed evidence for that pitch, which meant answering questions like these:</p>
+        <div class="rv-grid2">
+            <div class="rv-card"><h3>What do players of competing games complain about?</h3><p>Not star ratings: how often reviews mention forced ads, pay to win, bugs or lost saves, and whether those mentions are angry or happy.</p></div>
+            <div class="rv-card"><h3>Does the business model change the sentiment?</h3><p>Premium games against free games with optional ads against free games with forced ads, compared on the same themes.</p></div>
+            <div class="rv-card"><h3>How is money spread across the genre?</h3><p>Not just the top ten sellers. What a typical game in the genre earns, so the plan is sized for the likely outcome, not the best one.</p></div>
+            <div class="rv-card"><h3>Is mobile or PC the better first platform?</h3><p>Audience size, spending and how crowded each store is, for this genre specifically.</p></div>
+        </div>
+        <p class="rv-p" style="margin-top:18px">Store dashboards only show your own game. Paid app intelligence suites cover downloads and revenue estimates well, but they don't tag what reviewers say against your own hypotheses, and they cost more than a solo studio's whole research budget. <strong>Build or buy came out as build:</strong> a small tool aimed exactly at the hypotheses, cheap to change, and reusable for every future game.</p>
+    </section>
+
+    <section class="rv-section" id="lenses" aria-labelledby="lenses-h">
+        <div class="rv-eyebrow">How it works</div>
+        <h2 id="lenses-h">Two lenses: zoom in on games, or zoom out on a market</h2>
+        <div class="rv-grid2">
+            <div class="rv-card">
+                <h3>Review lens</h3>
+                <p>Pick a watchlist of games. store-lens finds their store IDs, pulls up to a few hundred of the most helpful reviews per store, and tags each review against themes you define (each theme maps to a hypothesis). Output: one CSV row per game, store and theme, with the share of reviews that mention it, the share of those that are negative, and the best quotes.</p>
+                <div class="rv-terminal"><span class="m">$</span> node store-lens.mjs find "Idle Slayer"
+<span class="m">$</span> node store-lens.mjs add "Idle Slayer" --steam 1353300
+<span class="m">$</span> node store-lens.mjs run --max 300
+<span class="c">&#10003;</span> theme_summary.csv  reviews_tagged.csv</div>
+            </div>
+            <div class="rv-card">
+                <h3>Market lens</h3>
+                <p>Describe a market in a small config file: Steam tags, App Store genre charts, search terms and optional keywords. store-lens scans every matching game, estimates what each earns, and writes one CSV per store. Narrow it to one store or one genre, or widen it to several.</p>
+                <div class="rv-terminal"><span class="m">$</span> node store-lens.mjs market idle
+<span class="m">$</span> node store-lens.mjs market cozy-sim --stores steam
+<span class="c">&#10003;</span> steam.csv  apple.csv
+<span class="m">  13,830 Steam games, cached and resumable</span></div>
+            </div>
+        </div>
+        <div class="rv-pipe" aria-label="Pipeline">
+            <div class="rv-pipe__step"><b>1. Define</b><span>A watchlist of games, or a market config. Nothing is tied to one genre.</span></div>
+            <div class="rv-pipe__step"><b>2. Collect</b><span>Public store data and review feeds, cached on disk so reruns are free and resumable.</span></div>
+            <div class="rv-pipe__step"><b>3. Tag</b><span>Keyword themes with negation handling. Edit a theme and re-tag without downloading again.</span></div>
+            <div class="rv-pipe__step"><b>4. Export</b><span>Plain CSV files that drop straight into a sheet or a dashboard.</span></div>
+            <div class="rv-pipe__step"><b>5. Decide</b><span>Charts and quotes that feed the decision log for the product.</span></div>
+        </div>
+    </section>
+
+    <section class="rv-section" id="iterations" aria-labelledby="iter-h">
+        <div class="rv-eyebrow">Iterations</div>
+        <h2 id="iter-h">Real data broke the first version five times</h2>
+        <p>Every fix below came from checking output against reality, not from a spec. That habit is the same one the case study runs on: trust the data only after you have tried to prove it wrong.</p>
+        <div class="rv-decisions">
+            <div class="rv-dec"><div class="rv-dec__id">#1</div><div><h3>Steam kept returning the same page of reviews</h3><p>Paging through Steam's community review pages silently repeated page one. The cause was two things together: a missing pagination cursor, and a full desktop browser user agent, which Steam treats differently. A short user agent plus the cursor fixed it, and the tool now drops duplicate reviews as a safety net.</p><div class="rv-dec__ev">Found by: duplicate review IDs in the first test run</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">#2</div><div><h3>"No forced ads" counted as an ad complaint</h3><p>Praise that names a problem looks like the problem to a keyword match. Themes can now be marked as negatable, so a match right after "no", "never" or "without" is skipped.</p><div class="rv-dec__ev">Found by: reading the quotes behind the top-scoring themes</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">#3</div><div><h3>Keywords matched the wrong meaning</h3><p>"Skills" in a game where skills are the core mechanic is not a complaint about grinding. Patterns were tightened theme by theme, then a random sample of matches was checked by hand: about 5 in 6 were true mentions. The page says so, and the quotes are always shown next to the counts.</p><div class="rv-dec__ev">Found by: a hand check of 1,800 reviews from two games</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">#4</div><div><h3>Steam rate-limited the market scan</h3><p>Scanning a whole genre means thousands of search pages, and Steam answered fast scans with "too many requests". The market lens now waits between pages, backs off when refused, and caches every page, so the same command resumes where it stopped.</p><div class="rv-dec__ev">Found by: a full idle scan of 13,830 games, finished across several resumed runs</div></div></div>
+            <div class="rv-dec"><div class="rv-dec__id">#5</div><div><h3>It was built for one genre. The stakeholder said no.</h3><p>The first market command was hard-wired for idle games. The feedback was direct: the lenses should be able to narrow to any store, market or genre, but never only work for one. Markets became config files, keywords became optional, every store became optional, and a second example market (cozy and life sims) ships with the tool to prove it.</p><div class="rv-dec__ev">Found by: a scope review mid-build</div></div></div>
+        </div>
+    </section>
+
+    <section class="rv-section" id="results" aria-labelledby="results-h">
+        <div class="rv-eyebrow">What it produced</div>
+        <h2 id="results-h">Evidence that changed the plan</h2>
+        <p>In the RummyVerse case study, store-lens turned a hunch into numbers. Two examples:</p>
+        <div class="rv-grid2">
+            <div class="rv-card"><h3>Forced ads are a genre problem</h3><p>Forced ads came up in <span class="rv-num rv-num--bad">16.0%</span> of reviews for food and tavern idle games, against <span class="rv-num">0.2%</span> for premium idle games. Mentions of optional ads were <span class="rv-num">76%</span> positive. That confirmed the core differentiator.</p></div>
+            <div class="rv-card"><h3>Most paid Steam idle games earn very little</h3><p>Of <span class="rv-num">7,578</span> paid idle games on Steam, <span class="rv-num rv-num--bad">61%</span> are estimated to have earned under $1,000 in total, and the median is $0. Together with mobile's much larger audience, that made the case for building mobile first.</p></div>
+        </div>
+        <div class="rv-chart">
+            <h3>Estimated lifetime gross of paid idle games on Steam</h3>
+            <p class="rv-chart__note">7,578 paid games found under Steam's idle-related tags. Estimate: reviews &times; 30 &times; launch price &times; 0.65. A rough estimate, useful for the shape of the market rather than any single game.</p>
+            <div class="sl-bars" role="img" aria-label="Under $1K: 4,645 games. $1K to $10K: 1,845. $10K to $100K: 816. $100K to $1M: 258. $1M and up: 14.">
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">Under $1K</span><div class="sl-bar__track"><div class="sl-bar__fill sl-bar__fill--hot" style="width:100.0%"></div></div><span class="sl-bar__val">4,645 (61.3%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$1K to $10K</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:39.7%"></div></div><span class="sl-bar__val">1,845 (24.3%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$10K to $100K</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:17.6%"></div></div><span class="sl-bar__val">816 (10.8%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$100K to $1M</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:5.6%"></div></div><span class="sl-bar__val">258 (3.4%)</span></div>
+                <div class="sl-bar" aria-hidden="true"><span class="sl-bar__lab">$1M and up</span><div class="sl-bar__track"><div class="sl-bar__fill" style="width:0.3%"></div></div><span class="sl-bar__val">14 (0.2%)</span></div>
+            </div>
+        </div>
+        <p class="rv-p" style="margin-top:18px">The full findings, charts and decisions are in the <a href="/rummyverse">RummyVerse case study</a>.</p>
+    </section>
+
+    <section class="rv-section" id="use" aria-labelledby="use-h">
+        <div class="rv-eyebrow">Use it</div>
+        <h2 id="use-h">Open source, with one deliberate exception</h2>
+        <p>The public version covers Steam and the App Store using their public store pages, APIs and review feeds, needs nothing but Node, and is MIT licensed. Google Play has no official review feed, so its collector stays in my private copy for research only; the public tool runs without it and simply skips that store.</p>
+        <div class="rv-terminal"><span class="m">$</span> git clone https://github.com/IOGamesUS/store-lens
+<span class="m">$</span> cd store-lens
+<span class="m">$</span> node store-lens.mjs market cozy-sim --stores steam
+<span class="m">$</span> node store-lens.mjs find "Stardew Valley"</div>
+        <div class="rv-next">
+            <div class="rv-card"><h3>Point it at any genre</h3><p>Copy a market config, swap the Steam tags and chart genres, and rerun. Themes are a JSON file you can rewrite for your own hypotheses.</p></div>
+            <div class="rv-card"><h3>Kind to the stores</h3><p>Every request is cached, scans pause between pages and back off when refused, and nothing is redistributed: the output is counts and short quotes for research.</p></div>
+            <div class="rv-card"><h3>Next for the tool</h3><p>A hosted demo with a small saved dataset, so people can explore results without running anything.</p></div>
+        </div>
+    </section>
+
+    <section class="rv-cta" aria-label="Links">
+        <div>
+            <h2>See the tool, or see what it found</h2>
+            <p>The code is on GitHub. The research it powered is in the case study.</p>
+        </div>
+        <div>
+            <a class="rv-btn rv-btn--solid" href="https://github.com/IOGamesUS/store-lens" target="_blank" rel="noopener">View on GitHub</a>
+            <a class="rv-btn" href="/rummyverse">Read the case study</a>
+        </div>
+    </section>
+</main>
+<footer>Ian O'Rourke &middot; <a href="/">iorourke.com</a> &middot; store-lens is MIT licensed</footer>
+</body>
+</html>

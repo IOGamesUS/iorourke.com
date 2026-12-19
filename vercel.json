@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/lamp", "destination": "/lamp.html" },
-    { "source": "/rummyverse", "destination": "/rummyverse.html" }
+    { "source": "/rummyverse", "destination": "/rummyverse.html" },
+    { "source": "/store-lens", "destination": "/store-lens.html" }
   ]
 }

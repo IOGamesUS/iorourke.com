@@ -1696,6 +1696,17 @@
                                 <a href="/rummyverse" className="project-card__link">Read the Case Study →</a>
                             </div>
                         </AnimateIn>
+                        <AnimateIn delay={375}>
+                            <div className="project-card" style={{opacity:1,transform:'none'}}>
+                                <span className="project-card__tag">Tool / Open Source</span>
+                                <h3 className="project-card__title">store-lens</h3>
+                                <p className="project-card__desc">No tool answered my product questions, so I built one. A command-line tool that tags player reviews against hypotheses and sizes game markets across Steam and the mobile stores: 9,769 reviews tagged and 14,609 games scanned for the RummyVerse case study.</p>
+                                <div className="project-card__tech">
+                                    {['Node.js','Market Research','Open Source','Claude AI'].map((t,i) => <span key={i} className="project-card__tech-tag">{t}</span>)}
+                                </div>
+                                <a href="/store-lens" className="project-card__link">How I Built It →</a>
+                            </div>
+                        </AnimateIn>
                         <AnimateIn delay={450}>
                             <div className="project-card" style={{opacity:1,transform:'none'}}>
                                 <span className="project-card__tag">AI / Web</span>
