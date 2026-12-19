@@ -40,6 +40,7 @@ Show a different dimension than the HyperBreaks build story. Options to explore:
 - Project → Analytics → Enable
 
 ## Recently Completed
+- ✅ Added RummyVerse case study page (/rummyverse), Phase 1 Discovery, linked from Projects
 - ✅ Updated OG image to match "Builder PM" positioning
 - ✅ Added bottom CTA section with copy-email + resume download
 - ✅ Moved Projects above Case Study in page order

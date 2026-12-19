@@ -1685,6 +1685,17 @@
                                 <a href="https://iogames.us" className="project-card__link" target="_blank" rel="noopener">Play Today's Puzzles →</a>
                             </div>
                         </AnimateIn>
+                        <AnimateIn delay={300}>
+                            <div className="project-card" style={{opacity:1,transform:'none'}}>
+                                <span className="project-card__tag">Case Study / Product Discovery</span>
+                                <h3 className="project-card__title">RummyVerse: Rummy Tavern</h3>
+                                <p className="project-card__desc">Before building an idle game, I built a review research tool and analyzed 9,769 player reviews of 15 idle games. Forced-ad complaints hit 16% in the tavern genre against 0.2% for premium games, and the data reframed the cross-game plan.</p>
+                                <div className="project-card__tech">
+                                    {['Product Discovery','Node.js','Data Viz','Claude AI'].map((t,i) => <span key={i} className="project-card__tech-tag">{t}</span>)}
+                                </div>
+                                <a href="/rummyverse" className="project-card__link">Read the Case Study →</a>
+                            </div>
+                        </AnimateIn>
                         <AnimateIn delay={450}>
                             <div className="project-card" style={{opacity:1,transform:'none'}}>
                                 <span className="project-card__tag">AI / Web</span>
