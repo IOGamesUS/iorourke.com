@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAMP List Builder — Turn 2 Hours Into 20 Minutes | Ian O'Rourke</title>
-    <meta name="description" content="AI-assisted job search prioritization tool. Build your LAMP list (List, Advocacy, Motivation, Posting) in 20 minutes instead of 2 hours.">
+    <meta name="description" content="AI-assisted job search tool. Build your LAMP list (List, Advocacy, Motivation, Posting) in 20 minutes, then generate outreach emails using the 7-point framework.">
     <link rel="canonical" href="https://iorourke.com/lamp">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -151,6 +151,12 @@
         }
         .input:focus { border-color: var(--accent); }
         .input::placeholder { color: var(--text-muted); }
+
+        .form-label {
+            display: block; font-size: 13px; font-weight: 600;
+            color: var(--text-secondary); margin-bottom: 6px;
+            font-family: var(--mono);
+        }
 
         .btn {
             display: inline-flex; align-items: center; gap: 8px;
@@ -325,7 +331,7 @@
     <script type="text/babel">
         const { useState, useEffect, useRef, useCallback } = React;
 
-        const STEPS = ['List', 'Advocacy', 'Motivation', 'Posting', 'Sort & Refine'];
+        const STEPS = ['List', 'Advocacy', 'Motivation', 'Posting', 'Sort & Refine', 'Outreach'];
         const STORAGE_KEY = 'lamp-builder-data';
 
         function loadData() {
@@ -660,7 +666,7 @@
         }
 
         // ===== STEP 5: SORT & REFINE =====
-        function StepSort({ companies, setCompanies, onBack }) {
+        function StepSort({ companies, setCompanies, onBack, onNext }) {
             const sorted = [...companies].sort((a, b) => {
                 if (b.motivation !== a.motivation) return b.motivation - a.motivation;
                 if (b.posting !== a.posting) return b.posting - a.posting;
@@ -806,9 +812,9 @@
                         <div style={{display:'flex', gap:12, alignItems:'flex-start'}}>
                             <span style={{fontSize:20}}>🚀</span>
                             <div>
-                                <p style={{fontSize:14, fontWeight:600, marginBottom:4}}>What's next?</p>
+                                <p style={{fontSize:14, fontWeight:600, marginBottom:4}}>Ready to reach out?</p>
                                 <p style={{fontSize:13, color:'var(--text-secondary)', lineHeight:1.7}}>
-                                    Your top 6 companies are where you'll invest your outreach energy first. The next step is finding the right people to contact at each one — alumni, hiring managers, and team members who can advocate for you. <em style={{color:'var(--accent)'}}>Outreach automation coming soon.</em>
+                                    Your top 6 companies are where you'll invest your outreach energy first. Use the email generator to craft concise, effective outreach emails using the 7-point framework.
                                 </p>
                             </div>
                         </div>
@@ -816,6 +822,231 @@
 
                     <div className="btn-row">
                         <button className="btn btn--secondary" onClick={onBack}>← Back</button>
+                        <button className="btn btn--primary" onClick={onNext}>Continue to Outreach →</button>
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== STEP 6: OUTREACH EMAIL GENERATOR =====
+        function StepOutreach({ companies, onBack }) {
+            const top6 = companies.slice(0, 6);
+            const [selectedCompany, setSelectedCompany] = useState(top6[0]?.name || '');
+            const [contactName, setContactName] = useState('');
+            const [contactTitle, setContactTitle] = useState('');
+            const [connectionType, setConnectionType] = useState('');
+            const [narrowInterest, setNarrowInterest] = useState('');
+            const [broadInterest, setBroadInterest] = useState('');
+            const [generatedEmail, setGeneratedEmail] = useState(null);
+            const [copied, setCopied] = useState(false);
+
+            const connectionOptions = [
+                'fellow alumni',
+                'mutual connection',
+                'industry peer',
+                'met at an event',
+                'fellow community member',
+                'referral from a colleague'
+            ];
+
+            const generateEmail = () => {
+                if (!contactName || !contactTitle || !connectionType || !narrowInterest) return;
+
+                const firstName = contactName.split(' ')[0];
+                const titleInOwnWords = contactTitle.toLowerCase();
+                const broad = broadInterest || narrowInterest;
+                const subjectLine = `Your ${titleInOwnWords} at ${selectedCompany}`;
+
+                const body = `Hi ${firstName}, I'm a ${connectionType}. May I chat with you briefly about your ${titleInOwnWords} at ${selectedCompany}? I'm trying to learn more about ${broad}, so the chance to hear your perspective on ${narrowInterest} would be greatly appreciated. Best regards, Ian`;
+
+                const words = body.split(/\s+/).length;
+
+                // Count words about contact vs about sender
+                const contactPhrases = [firstName, titleInOwnWords, selectedCompany, 'your', 'you'];
+                const selfPhrases = ["I'm", "I", 'my', 'me'];
+                let contactWords = 0;
+                let selfWords = 0;
+                body.split(/\s+/).forEach(w => {
+                    const clean = w.replace(/[.,!?;:]/g, '').toLowerCase();
+                    if (contactPhrases.some(p => clean === p.toLowerCase())) contactWords++;
+                    if (selfPhrases.some(p => clean === p.toLowerCase())) selfWords++;
+                });
+
+                setGeneratedEmail({
+                    subject: subjectLine,
+                    body,
+                    wordCount: words,
+                    contactWords,
+                    selfWords,
+                    isUnder75: words <= 75,
+                    ratioOk: contactWords >= selfWords
+                });
+            };
+
+            const copyEmail = () => {
+                if (!generatedEmail) return;
+                const full = `Subject: ${generatedEmail.subject}\n\n${generatedEmail.body}`;
+                navigator.clipboard.writeText(full).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                });
+            };
+
+            const resetForm = () => {
+                setContactName('');
+                setContactTitle('');
+                setConnectionType('');
+                setNarrowInterest('');
+                setBroadInterest('');
+                setGeneratedEmail(null);
+            };
+
+            return (
+                <div className="step">
+                    <h2 className="step__title">📧 Outreach Email Generator</h2>
+                    <p className="step__desc">Craft a concise outreach email using the 7-point framework. Each email asks for <em>insight and advice</em> — not a job — and keeps the focus on the contact, not you.</p>
+
+                    <div className="card" style={{marginBottom:16, padding:16, borderColor:'rgba(74,222,128,0.15)'}}>
+                        <p style={{fontSize:12, fontWeight:600, color:'var(--accent)', marginBottom:8, textTransform:'uppercase', letterSpacing:1}}>The 7 Rules</p>
+                        <div style={{display:'grid', gridTemplateColumns:'auto 1fr', gap:'4px 12px', fontSize:13, color:'var(--text-secondary)', lineHeight:1.6}}>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>1.</span><span>Fewer than 75 words</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>2.</span><span>Ask for insight & advice, not job leads</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>3.</span><span>State your connection first</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>4.</span><span>Make your request a question (ending in "?")</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>5.</span><span>Define interest narrowly and broadly</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>6.</span><span>Keep over half the words about the contact</span>
+                            <span style={{color:'var(--accent)', fontFamily:'var(--mono)', fontWeight:600}}>7.</span><span>Put their title in your own words</span>
+                        </div>
+                    </div>
+
+                    {top6.length > 0 && (
+                        <div className="card">
+                            <label className="form-label">Target Company</label>
+                            <div style={{display:'flex', flexWrap:'wrap', gap:8, marginBottom:16}}>
+                                {top6.map(c => (
+                                    <button
+                                        key={c.name}
+                                        className={`btn btn--sm ${selectedCompany === c.name ? 'btn--primary' : 'btn--secondary'}`}
+                                        onClick={() => { setSelectedCompany(c.name); resetForm(); }}
+                                    >
+                                        {c.name}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <label className="form-label">Contact's Full Name</label>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="e.g. Jeff Chen"
+                                value={contactName}
+                                onChange={e => setContactName(e.target.value)}
+                            />
+
+                            <label className="form-label" style={{marginTop:12}}>Their Title (in your own words)</label>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="e.g. product management experience"
+                                value={contactTitle}
+                                onChange={e => setContactTitle(e.target.value)}
+                            />
+                            <p style={{fontSize:11, color:'var(--text-muted)', marginTop:4}}>Don't copy their LinkedIn title — describe what they do in plain language.</p>
+
+                            <label className="form-label" style={{marginTop:12}}>Your Connection</label>
+                            <div style={{display:'flex', flexWrap:'wrap', gap:6, marginBottom:4}}>
+                                {connectionOptions.map(opt => (
+                                    <button
+                                        key={opt}
+                                        className={`btn btn--sm ${connectionType === opt ? 'btn--primary' : 'btn--secondary'}`}
+                                        style={{fontSize:12}}
+                                        onClick={() => setConnectionType(opt)}
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="Or type your own: fellow Duke MBA, etc."
+                                value={connectionType}
+                                onChange={e => setConnectionType(e.target.value)}
+                                style={{marginTop:6}}
+                            />
+
+                            <label className="form-label" style={{marginTop:12}}>Narrow Interest</label>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="e.g. product management in autonomous vehicles"
+                                value={narrowInterest}
+                                onChange={e => setNarrowInterest(e.target.value)}
+                            />
+
+                            <label className="form-label" style={{marginTop:12}}>Broad Interest <span style={{fontWeight:400, color:'var(--text-muted)'}}>(optional)</span></label>
+                            <input
+                                className="input"
+                                type="text"
+                                placeholder="e.g. the future of mobility tech"
+                                value={broadInterest}
+                                onChange={e => setBroadInterest(e.target.value)}
+                            />
+                            <p style={{fontSize:11, color:'var(--text-muted)', marginTop:4}}>A broader framing gives the contact more room to share.</p>
+
+                            <button
+                                className="btn btn--primary"
+                                style={{marginTop:16, width:'100%'}}
+                                onClick={generateEmail}
+                                disabled={!contactName || !contactTitle || !connectionType || !narrowInterest}
+                            >
+                                Generate Email
+                            </button>
+                        </div>
+                    )}
+
+                    {generatedEmail && (
+                        <div className="card" style={{marginTop:16, borderColor:'rgba(74,222,128,0.3)'}}>
+                            <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12}}>
+                                <p style={{fontSize:14, fontWeight:600}}>Generated Email</p>
+                                <div style={{display:'flex', gap:8, alignItems:'center'}}>
+                                    {generatedEmail.isUnder75
+                                        ? <span style={{fontSize:11, color:'var(--accent)', fontFamily:'var(--mono)'}}>✓ {generatedEmail.wordCount} words</span>
+                                        : <span style={{fontSize:11, color:'#ef4444', fontFamily:'var(--mono)'}}>⚠ {generatedEmail.wordCount} words (target: &lt;75)</span>
+                                    }
+                                    {generatedEmail.ratioOk
+                                        ? <span style={{fontSize:11, color:'var(--accent)', fontFamily:'var(--mono)'}}>✓ contact-focused</span>
+                                        : <span style={{fontSize:11, color:'#f59e0b', fontFamily:'var(--mono)'}}>⚠ too self-focused</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div style={{background:'var(--bg)', borderRadius:8, padding:16, marginBottom:12}}>
+                                <p style={{fontSize:12, color:'var(--text-muted)', marginBottom:8}}>
+                                    <strong style={{color:'var(--text-secondary)'}}>Subject:</strong> {generatedEmail.subject}
+                                </p>
+                                <p style={{fontSize:14, lineHeight:1.7, color:'var(--text-primary)', whiteSpace:'pre-wrap'}}>
+                                    {generatedEmail.body}
+                                </p>
+                            </div>
+
+                            <div style={{display:'flex', gap:8}}>
+                                <button className="btn btn--primary" onClick={copyEmail} style={{flex:1}}>
+                                    {copied ? '✓ Copied!' : '📋 Copy to Clipboard'}
+                                </button>
+                                <button className="btn btn--secondary" onClick={resetForm}>
+                                    ✏️ Edit & Regenerate
+                                </button>
+                            </div>
+
+                            <p style={{fontSize:11, color:'var(--text-muted)', marginTop:12, lineHeight:1.6}}>
+                                <strong>Tip:</strong> Personalize this template before sending. Mention something specific about the contact's work or company that shows you did your research. The best outreach emails feel written, not generated.
+                            </p>
+                        </div>
+                    )}
+
+                    <div className="btn-row">
+                        <button className="btn btn--secondary" onClick={onBack}>← Back to Results</button>
                         <div />
                     </div>
                 </div>
@@ -856,7 +1087,7 @@
                         <div className="hero">
                             <div className="hero__badge">Free Tool</div>
                             <h1>The <em>20-Minute</em> Job Search</h1>
-                            <p>Build a prioritized target company list using the LAMP framework. Guided step-by-step — no spreadsheet wrangling required.</p>
+                            <p>Build a prioritized target company list using the LAMP framework, then generate outreach emails with the 7-point method. Guided step-by-step — no spreadsheet wrangling required.</p>
                         </div>
 
                         <Progress step={step} setStep={setStep} maxStep={maxStep} />
@@ -865,7 +1096,8 @@
                         {step === 1 && <StepAdvocacy companies={companies} setCompanies={setCompanies} advocacyCategory={advocacyCategory} setAdvocacyCategory={setAdvocacyCategory} onNext={goNext} onBack={goBack} />}
                         {step === 2 && <StepMotivation companies={companies} setCompanies={setCompanies} onNext={goNext} onBack={goBack} />}
                         {step === 3 && <StepPosting companies={companies} setCompanies={setCompanies} onNext={goNext} onBack={goBack} />}
-                        {step === 4 && <StepSort companies={companies} setCompanies={setCompanies} onBack={goBack} />}
+                        {step === 4 && <StepSort companies={companies} setCompanies={setCompanies} onBack={goBack} onNext={goNext} />}
+                        {step === 5 && <StepOutreach companies={companies} onBack={goBack} />}
 
                         {companies.length > 0 && (
                             <div style={{textAlign:'center', marginTop:32}}>

@@ -1594,22 +1594,23 @@
                             <div className="project-hero__content">
                                 <div className="project-hero__badge"><div className="project-hero__dot"></div> New Tool</div>
                                 <h3>LAMP List Builder</h3>
-                                <p>AI-assisted job search prioritization. Build a ranked list of target companies using the LAMP framework (List, Advocacy, Motivation, Posting) in 20 minutes instead of 2 hours. Guided step-by-step with smart sorting and XLSX export.</p>
+                                <p>AI-assisted job search tool. Build a ranked target company list using the LAMP framework, then generate outreach emails with the 7-point method. Guided step-by-step with smart sorting, email generation, and XLSX export.</p>
                                 <div className="project-hero__steps">
                                     <span className="project-hero__step"><em>1</em> List</span>
                                     <span className="project-hero__step"><em>2</em> Advocacy</span>
                                     <span className="project-hero__step"><em>3</em> Motivation</span>
                                     <span className="project-hero__step"><em>4</em> Posting</span>
                                     <span className="project-hero__step"><em>5</em> Sort</span>
+                                    <span className="project-hero__step"><em>6</em> Outreach</span>
                                 </div>
                                 <div className="project-card__tech">
-                                    {['React','LAMP Framework','XLSX Export','localStorage'].map((t,i) => <span key={i} className="project-card__tech-tag">{t}</span>)}
+                                    {['React','LAMP Framework','7-Point Email','XLSX Export'].map((t,i) => <span key={i} className="project-card__tech-tag">{t}</span>)}
                                 </div>
                                 <a href="/lamp" className="project-card__link">Try It Free →</a>
                             </div>
                             <div className="project-hero__preview">
                                 <div className="project-hero__preview-steps">
-                                    {['var(--accent)','var(--accent)','var(--accent-glow)','var(--border)','var(--border)'].map((c,i) => (
+                                    {['var(--accent)','var(--accent)','var(--accent-glow)','var(--border)','var(--border)','var(--border)'].map((c,i) => (
                                         <div key={i} className="project-hero__preview-step" style={{background:c}} />
                                     ))}
                                 </div>
@@ -1619,6 +1620,7 @@
                                     <span className="project-hero__preview-label" style={{color:'var(--accent)'}}>Motivation</span>
                                     <span className="project-hero__preview-label">Posting</span>
                                     <span className="project-hero__preview-label">Sort</span>
+                                    <span className="project-hero__preview-label">Outreach</span>
                                 </div>
                                 <div style={{marginTop:20, display:'grid', gap:6}}>
                                     {['Google','Stripe','Anthropic','Vercel','Figma','Notion'].map((name,i) => (
