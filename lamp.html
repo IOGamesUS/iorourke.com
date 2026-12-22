@@ -417,7 +417,7 @@
             return (
                 <div className="step">
                     <div className="step__header">
-                        <div className="step__number">Step 1 of 5</div>
+                        <div className="step__number">Step 1 of 6</div>
                         <h2 className="step__title">Build Your Target List</h2>
                         <p className="step__desc">Start by listing every company you can think of that you might want to work for. Don't overthink it — cast a wide net. We'll prioritize later.</p>
                     </div>
@@ -456,7 +456,7 @@
                     <div className="card">
                         <div className="input-row">
                             <input ref={inputRef} className="input" value={input} onChange={e => setInput(e.target.value)}
-                                placeholder={`Add a ${categories.find(c => c.id === category)?.title.toLowerCase().replace(/s$/, '')}...`}
+                                placeholder={`Add a ${categories.find(c => c.id === category)?.title.toLowerCase().replace(/ies$/, 'y').replace(/s$/, '')}...`}
                                 onKeyDown={e => handleKeyDown(e, addCompany)} />
                             <button className="btn btn--primary" onClick={addCompany} disabled={!input.trim()}>+ Add</button>
                         </div>
@@ -507,12 +507,17 @@
                 updated[idx] = { ...updated[idx], advocacy: updated[idx].advocacy === 'Y' ? 'N' : 'Y' };
                 setCompanies(updated);
             };
-            const allScored = companies.every(c => c.advocacy !== null);
+            // Default untouched companies to 'N' when moving forward
+            const handleNext = () => {
+                const updated = companies.map(c => ({ ...c, advocacy: c.advocacy || 'N' }));
+                setCompanies(updated);
+                onNext();
+            };
 
             return (
                 <div className="step">
                     <div className="step__header">
-                        <div className="step__number">Step 2 of 5</div>
+                        <div className="step__number">Step 2 of 6</div>
                         <h2 className="step__title">Score Advocacy</h2>
                         <p className="step__desc">Pick ONE category of LinkedIn connections (e.g., alumni from your school, colleagues from your current company). Then mark each company: does someone in that category work there?</p>
                     </div>
@@ -549,9 +554,9 @@
 
                     <div className="btn-row">
                         <button className="btn btn--secondary" onClick={onBack}>← Back</button>
-                        <button className="btn btn--primary" onClick={onNext} disabled={!allScored}>Next: Score Motivation →</button>
+                        <button className="btn btn--primary" onClick={handleNext}>Next: Score Motivation →</button>
                     </div>
-                    {!allScored && <p style={{textAlign:'right', fontSize:12, color:'var(--text-muted)', marginTop:8}}>Toggle each company to continue</p>}
+                    <p style={{textAlign:'right', fontSize:12, color:'var(--text-muted)', marginTop:8}}>Untoggled companies default to "No"</p>
                 </div>
             );
         }
@@ -569,7 +574,7 @@
             return (
                 <div className="step">
                     <div className="step__header">
-                        <div className="step__number">Step 3 of 5</div>
+                        <div className="step__number">Step 3 of 6</div>
                         <h2 className="step__title">Score Motivation</h2>
                         <p className="step__desc">Rate each company 0–3 based on your gut feeling. No research — this is about YOUR perceived priority right now.</p>
                     </div>
@@ -623,7 +628,7 @@
             return (
                 <div className="step">
                     <div className="step__header">
-                        <div className="step__number">Step 4 of 5</div>
+                        <div className="step__number">Step 4 of 6</div>
                         <h2 className="step__title">Score Job Postings</h2>
                         <p className="step__desc">Search each company on LinkedIn, Indeed, or their careers page. How relevant are their current openings to your target role?</p>
                     </div>
@@ -747,7 +752,7 @@
             return (
                 <div className="step">
                     <div className="step__header">
-                        <div className="step__number">Step 5 of 5</div>
+                        <div className="step__number">Step 5 of 6</div>
                         <h2 className="step__title">Your Prioritized LAMP List</h2>
                         <p className="step__desc">Sorted by Motivation → Postings → Advocacy. Review your top 6 — these are where you'll focus first. Reorder with the arrows if needed.</p>
                     </div>
